@@ -1,0 +1,25 @@
+# Binaries
+bin/
+*.exe
+*.test
+*.out
+*.log
+
+# Vendor
+vendor/
+
+# Environment
+.env
+.env.local
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+
+# Coverage
+coverage.out
+coverage.html
+
+# Terraform/Pulumi (if any)
+.terraform/
