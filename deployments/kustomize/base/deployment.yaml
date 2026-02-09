@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloudflare-turn-exporter
+  labels:
+    app: cloudflare-turn-exporter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cloudflare-turn-exporter
+  template:
+    metadata:
+      labels:
+        app: cloudflare-turn-exporter
+    spec:
+      serviceAccountName: cloudflare-turn-exporter
+      containers:
+      - name: exporter
+        image: vincent119/cloudflare-turn-exporter:0.0.1
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 9091
+          name: metrics
+        env:
+        - name: CF_EXPORTER_CLOUDFLARE_API_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: cloudflare-turn-exporter-secret
+              key: api-token
+        - name: CF_EXPORTER_CLOUDFLARE_ACCOUNT_ID
+          valueFrom:
+            configMapKeyRef:
+              name: cloudflare-turn-exporter-config
+              key: account-id
+        resources:
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: metrics
+          initialDelaySeconds: 15
+          periodSeconds: 20
