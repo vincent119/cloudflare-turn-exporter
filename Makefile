@@ -27,10 +27,17 @@ test:
 lint:
 	golangci-lint run ./...
 
-# Build Docker image
+# Build Docker image (linux/amd64 for K8s deployment)
 docker-build:
-	docker build -t $(DOCKER_IMAGE):$(VERSION) .
-	docker tag $(DOCKER_IMAGE):$(VERSION) $(DOCKER_IMAGE):latest
+	docker build --no-cache -t $(DOCKER_IMAGE):$(VERSION) -t $(DOCKER_IMAGE):latest .
+
+# Push Docker image to registry
+docker-push:
+	docker push $(DOCKER_IMAGE):$(VERSION)
+	docker push $(DOCKER_IMAGE):latest
+
+# Build and push in one step
+docker-release: docker-build docker-push
 
 # Clean build artifacts
 clean:

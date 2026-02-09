@@ -4,6 +4,9 @@ kind: Kustomization
 resources:
 - deployment.yaml
 - service.yaml
+- serviceaccount.yaml
 
-commonLabels:
-  app: cloudflare-turn-exporter
+labels:
+- pairs:
+    app: cloudflare-turn-exporter
+  includeSelectors: true

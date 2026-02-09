@@ -80,6 +80,25 @@ Configuration can be set via `configs/config.yaml` or environment variables (Pri
 
 ### Kubernetes (Kustomize)
 
+Before deploying, create the required Secret and ConfigMap:
+
+```bash
+# Create namespace
+kubectl create namespace monitoring-exporters
+
+# Create Secret for API Token
+kubectl create secret generic cloudflare-turn-exporter-secret \
+  --namespace monitoring-exporters \
+  --from-literal=api-token="your-api-token"
+
+# Create ConfigMap for Account ID
+kubectl create configmap cloudflare-turn-exporter-config \
+  --namespace monitoring-exporters \
+  --from-literal=account-id="your-account-id"
+```
+
+Then deploy:
+
 ```bash
 # Deploy to Dev
 kubectl apply -k deployments/kustomize/overlays/dev

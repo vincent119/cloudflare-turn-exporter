@@ -1,5 +1,5 @@
 # Build Stage
-FROM golang:1.25-alpine AS builder
+FROM --platform=linux/amd64 golang:1.25-alpine AS builder
 
 WORKDIR /app
 
@@ -11,10 +11,10 @@ RUN go mod download
 COPY . .
 
 # Build
-RUN CGO_ENABLED=0 GOOS=linux go build -o cloudflare-turn-exporter ./cmd/cloudflare-turn-exporter
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o cloudflare-turn-exporter ./cmd/cloudflare-turn-exporter
 
 # Final Stage
-FROM alpine:3.23.3
+FROM --platform=linux/amd64 alpine:3.23
 
 WORKDIR /app
 
