@@ -3,20 +3,20 @@ package main
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"os"
-	"os/signal"
-	"syscall"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
+	"github.com/prometheus/client_golang/prometheus/collectors"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
-	"go.uber.org/zap"
-
 	"github.com/vincent119/cloudflare-turn-exporter/internal/collectors/turn"
 	"github.com/vincent119/cloudflare-turn-exporter/internal/config"
 	"github.com/vincent119/cloudflare-turn-exporter/internal/infra/cloudflare"
 	"github.com/vincent119/cloudflare-turn-exporter/internal/infra/logger"
+	"github.com/vincent119/commons/graceful"
+	"github.com/vincent119/zlogger"
 )
 
 var (
@@ -24,14 +24,14 @@ var (
 )
 
 func main() {
-	// 1. Load Configuration
+	// 1. 載入設定
 	cfg, err := config.Load()
 	if err != nil {
 		fmt.Printf("failed to load config: %v\n", err)
 		os.Exit(1)
 	}
 
-	// 2. Initialize Logger
+	// 2. 初始化 Logger
 	log, err := logger.New(cfg.Log)
 	if err != nil {
 		fmt.Printf("failed to init logger: %v\n", err)
@@ -39,27 +39,26 @@ func main() {
 	}
 	defer func() { _ = log.Sync() }()
 
-	log.Info("starting cloudflare-turn-exporter", zap.String("version", Version))
+	log.Info("starting cloudflare-turn-exporter", zlogger.String("version", Version))
 
-	// 3. Initialize Cloudflare Client
+	// 3. 初始化 Cloudflare Client
 	if cfg.CF.APIToken == "" || cfg.CF.AccountID == "" {
 		log.Fatal("missing cloudflare credentials (API Token or Account ID)")
 	}
 	cfClient := cloudflare.NewClient(cfg.CF.APIToken, cfg.CF.AccountID)
 
-	// 4. Register Collectors
+	// 4. 註冊 Collectors
 	reg := prometheus.NewRegistry()
 	turnCollector := turn.NewCollector(cfClient, log, cfg.CF.AccountID)
 
 	if err := reg.Register(turnCollector); err != nil {
-		log.Fatal("failed to register turn collector", zap.Error(err))
+		log.Fatal("failed to register turn collector", zlogger.Err(err))
 	}
 
-	// Add standard Go process metrics
-	reg.MustRegister(prometheus.NewProcessCollector(prometheus.ProcessCollectorOpts{}))
-	reg.MustRegister(prometheus.NewGoCollector())
+	reg.MustRegister(collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}))
+	reg.MustRegister(collectors.NewGoCollector())
 
-	// 5. Setup HTTP Server
+	// 5. 設定 HTTP Server
 	mux := http.NewServeMux()
 	mux.Handle("/metrics", promhttp.HandlerFor(reg, promhttp.HandlerOpts{Registry: reg}))
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
@@ -72,26 +71,28 @@ func main() {
 		Handler: mux,
 	}
 
-	// 6. Start Server in Goroutine
-	go func() {
-		log.Info("server listening", zap.Int("port", cfg.Exporter.Port))
-		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			log.Fatal("server failed to start", zap.Error(err))
-		}
-	}()
+	// 6. 使用 graceful 套件管理生命週期
+	// slog logger 供 graceful 套件使用
+	slogLogger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 
-	// 7. Graceful Shutdown
-	quit := make(chan os.Signal, 1)
-	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
-	<-quit
+	if err := graceful.Run(
+		// 主要任務：啟動 HTTP Server
+		graceful.HTTPTask(srv),
 
-	log.Info("shutting down server...")
+		// 設定 Logger
+		graceful.WithLogger(slogLogger),
 
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+		// 設定 Shutdown Timeout
+		graceful.WithTimeout(10*time.Second),
 
-	if err := srv.Shutdown(ctx); err != nil {
-		log.Error("server forced to shutdown", zap.Error(err))
+		// 關機清理：停止 HTTP Server（LIFO 順序）
+		graceful.WithCleanup(func(ctx context.Context) error {
+			log.Info("shutting down http server...")
+			return srv.Shutdown(ctx)
+		}),
+	); err != nil {
+		log.Error("application exited with error", zlogger.Err(err))
+		os.Exit(1)
 	}
 
 	log.Info("server exited")
