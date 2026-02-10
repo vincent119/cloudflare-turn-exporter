@@ -96,7 +96,7 @@
       "gridPos": { "h": 4, "w": 6, "x": 0, "y": 9 },
       "id": 4,
       "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "showPercentChange": false, "textMode": "auto", "wideLayout": true },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "${datasource}" }, "expr": "sum(cloudflare_turn_egress_bytes_total{account_id=~\"$account_id\"})", "legendFormat": "", "refId": "A" }],
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "${datasource}" }, "expr": "sum(increase(cloudflare_turn_egress_bytes_total{account_id=~\"$account_id\"}[$__range]))", "legendFormat": "", "refId": "A" }],
       "title": "Total Egress",
       "type": "stat"
     },
@@ -109,7 +109,7 @@
       "gridPos": { "h": 4, "w": 6, "x": 6, "y": 9 },
       "id": 5,
       "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "showPercentChange": false, "textMode": "auto", "wideLayout": true },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "${datasource}" }, "expr": "sum(cloudflare_turn_ingress_bytes_total{account_id=~\"$account_id\"})", "legendFormat": "", "refId": "A" }],
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "${datasource}" }, "expr": "sum(increase(cloudflare_turn_ingress_bytes_total{account_id=~\"$account_id\"}[$__range]))", "legendFormat": "", "refId": "A" }],
       "title": "Total Ingress",
       "type": "stat"
     },
@@ -147,7 +147,7 @@
       "gridPos": { "h": 8, "w": 8, "x": 0, "y": 14 },
       "id": 9,
       "options": { "displayLabels": ["percent"], "legend": { "displayMode": "table", "placement": "right", "showLegend": true, "values": ["value"] }, "pieType": "donut", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "tooltip": { "mode": "single", "sort": "none" } },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "${datasource}" }, "expr": "sum by (datacenter_country) (cloudflare_turn_egress_bytes_total{account_id=~\"$account_id\"})", "legendFormat": "{{datacenter_country}}", "refId": "A" }],
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "${datasource}" }, "expr": "sum by (datacenter_country) (increase(cloudflare_turn_egress_bytes_total{account_id=~\"$account_id\"}[$__range]))", "legendFormat": "{{datacenter_country}}", "refId": "A" }],
       "title": "Egress by Country",
       "type": "piechart"
     },
@@ -157,7 +157,7 @@
       "gridPos": { "h": 8, "w": 8, "x": 8, "y": 14 },
       "id": 10,
       "options": { "displayLabels": ["percent"], "legend": { "displayMode": "table", "placement": "right", "showLegend": true, "values": ["value"] }, "pieType": "donut", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "tooltip": { "mode": "single", "sort": "none" } },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "${datasource}" }, "expr": "sum by (datacenter_city) (cloudflare_turn_egress_bytes_total{account_id=~\"$account_id\"})", "legendFormat": "{{datacenter_city}}", "refId": "A" }],
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "${datasource}" }, "expr": "sum by (datacenter_city) (increase(cloudflare_turn_egress_bytes_total{account_id=~\"$account_id\"}[$__range]))", "legendFormat": "{{datacenter_city}}", "refId": "A" }],
       "title": "Egress by City",
       "type": "piechart"
     },
@@ -167,7 +167,7 @@
       "gridPos": { "h": 8, "w": 8, "x": 16, "y": 14 },
       "id": 11,
       "options": { "displayLabels": ["percent"], "legend": { "displayMode": "table", "placement": "right", "showLegend": true, "values": ["value"] }, "pieType": "donut", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "tooltip": { "mode": "single", "sort": "none" } },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "${datasource}" }, "expr": "sum by (key_id) (cloudflare_turn_egress_bytes_total{account_id=~\"$account_id\"})", "legendFormat": "{{key_id}}", "refId": "A" }],
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "${datasource}" }, "expr": "sum by (key_id) (increase(cloudflare_turn_egress_bytes_total{account_id=~\"$account_id\"}[$__range]))", "legendFormat": "{{key_id}}", "refId": "A" }],
       "title": "Egress by Key ID",
       "type": "piechart"
     },
@@ -185,7 +185,7 @@
       "gridPos": { "h": 8, "w": 8, "x": 0, "y": 23 },
       "id": 13,
       "options": { "displayLabels": ["percent"], "legend": { "displayMode": "table", "placement": "right", "showLegend": true, "values": ["value"] }, "pieType": "donut", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "tooltip": { "mode": "single", "sort": "none" } },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "${datasource}" }, "expr": "sum by (datacenter_country) (cloudflare_turn_ingress_bytes_total{account_id=~\"$account_id\"})", "legendFormat": "{{datacenter_country}}", "refId": "A" }],
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "${datasource}" }, "expr": "sum by (datacenter_country) (increase(cloudflare_turn_ingress_bytes_total{account_id=~\"$account_id\"}[$__range]))", "legendFormat": "{{datacenter_country}}", "refId": "A" }],
       "title": "Ingress by Country",
       "type": "piechart"
     },
@@ -195,7 +195,7 @@
       "gridPos": { "h": 8, "w": 8, "x": 8, "y": 23 },
       "id": 14,
       "options": { "displayLabels": ["percent"], "legend": { "displayMode": "table", "placement": "right", "showLegend": true, "values": ["value"] }, "pieType": "donut", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "tooltip": { "mode": "single", "sort": "none" } },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "${datasource}" }, "expr": "sum by (datacenter_city) (cloudflare_turn_ingress_bytes_total{account_id=~\"$account_id\"})", "legendFormat": "{{datacenter_city}}", "refId": "A" }],
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "${datasource}" }, "expr": "sum by (datacenter_city) (increase(cloudflare_turn_ingress_bytes_total{account_id=~\"$account_id\"}[$__range]))", "legendFormat": "{{datacenter_city}}", "refId": "A" }],
       "title": "Ingress by City",
       "type": "piechart"
     },
@@ -205,7 +205,7 @@
       "gridPos": { "h": 8, "w": 8, "x": 16, "y": 23 },
       "id": 15,
       "options": { "displayLabels": ["percent"], "legend": { "displayMode": "table", "placement": "right", "showLegend": true, "values": ["value"] }, "pieType": "donut", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "tooltip": { "mode": "single", "sort": "none" } },
-      "targets": [{ "datasource": { "type": "prometheus", "uid": "${datasource}" }, "expr": "sum by (key_id) (cloudflare_turn_ingress_bytes_total{account_id=~\"$account_id\"})", "legendFormat": "{{key_id}}", "refId": "A" }],
+      "targets": [{ "datasource": { "type": "prometheus", "uid": "${datasource}" }, "expr": "sum by (key_id) (increase(cloudflare_turn_ingress_bytes_total{account_id=~\"$account_id\"}[$__range]))", "legendFormat": "{{key_id}}", "refId": "A" }],
       "title": "Ingress by Key ID",
       "type": "piechart"
     },
@@ -230,8 +230,8 @@
       "id": 12,
       "options": { "cellHeight": "sm", "footer": { "countRows": false, "fields": "", "reducer": ["sum"], "show": false }, "showHeader": true, "sortBy": [{ "desc": true, "displayName": "Egress" }] },
       "targets": [
-        { "datasource": { "type": "prometheus", "uid": "${datasource}" }, "expr": "sum by (key_id, datacenter_country, datacenter_city) (cloudflare_turn_egress_bytes_total{account_id=~\"$account_id\"})", "format": "table", "instant": true, "legendFormat": "", "refId": "A" },
-        { "datasource": { "type": "prometheus", "uid": "${datasource}" }, "expr": "sum by (key_id, datacenter_country, datacenter_city) (cloudflare_turn_ingress_bytes_total{account_id=~\"$account_id\"})", "format": "table", "instant": true, "legendFormat": "", "refId": "B" }
+        { "datasource": { "type": "prometheus", "uid": "${datasource}" }, "expr": "sum by (key_id, datacenter_country, datacenter_city) (increase(cloudflare_turn_egress_bytes_total{account_id=~\"$account_id\"}[$__range]))", "format": "table", "instant": true, "legendFormat": "", "refId": "A" },
+        { "datasource": { "type": "prometheus", "uid": "${datasource}" }, "expr": "sum by (key_id, datacenter_country, datacenter_city) (increase(cloudflare_turn_ingress_bytes_total{account_id=~\"$account_id\"}[$__range]))", "format": "table", "instant": true, "legendFormat": "", "refId": "B" }
       ],
       "title": "Traffic Details Table",
       "transformations": [
