@@ -2,14 +2,12 @@ package logger
 
 import (
 	"github.com/vincent119/zlogger"
-	"go.uber.org/zap"
-
 	"github.com/vincent119/cloudflare-turn-exporter/internal/config"
 )
 
 // New initializes the global zlogger and returns the zap logger instance.
 // Note: zlogger is designed as a singleton, so this function initializes the global state.
-func New(cfg config.LogConfig) (*zap.Logger, error) {
+func New(cfg config.LogConfig) (*zlogger.Logger, error) {
 	zCfg := &zlogger.Config{
 		Level:  cfg.Level,
 		Format: cfg.Format,

@@ -4,13 +4,13 @@ import (
 	"testing"
 
 	"github.com/prometheus/client_golang/prometheus"
-	"go.uber.org/zap"
 
 	"github.com/vincent119/cloudflare-turn-exporter/internal/infra/cloudflare"
+	"github.com/vincent119/zlogger"
 )
 
 func TestCollector_Name(t *testing.T) {
-	logger, _ := zap.NewDevelopment()
+	logger, _ := zlogger.NewDevelopment()
 	client := cloudflare.NewClient("dummy-token", "dummy-account")
 	collector := NewCollector(client, logger, "dummy-account")
 
@@ -20,7 +20,7 @@ func TestCollector_Name(t *testing.T) {
 }
 
 func TestCollector_Describe(t *testing.T) {
-	logger, _ := zap.NewDevelopment()
+	logger, _ := zlogger.NewDevelopment()
 	client := cloudflare.NewClient("dummy-token", "dummy-account")
 	collector := NewCollector(client, logger, "dummy-account")
 

@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
-	"go.uber.org/zap"
+	"github.com/vincent119/zlogger"
 
 	"github.com/vincent119/cloudflare-turn-exporter/internal/collectors/turn/domain"
 	"github.com/vincent119/cloudflare-turn-exporter/internal/infra/cloudflare"
@@ -20,7 +20,7 @@ var dimensionLabels = []string{"account_id", "key_id", "datacenter_country", "da
 
 type Collector struct {
 	client    *cloudflare.Client
-	logger    *zap.Logger
+	logger    *zlogger.Logger
 	accountID string
 
 	egressBytes  *prometheus.Desc
@@ -28,7 +28,7 @@ type Collector struct {
 	connections  *prometheus.Desc
 }
 
-func NewCollector(client *cloudflare.Client, logger *zap.Logger, accountID string) *Collector {
+func NewCollector(client *cloudflare.Client, logger *zlogger.Logger, accountID string) *Collector {
 	return &Collector{
 		client:    client,
 		logger:    logger,
@@ -71,7 +71,7 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric) {
 	today := now.Format("2006-01-02")
 
 	c.logger.Debug("collecting turn metrics",
-		zap.String("date", today),
+		zlogger.String("date", today),
 	)
 
 	// GraphQL 查詢：包含維度欄位
@@ -112,12 +112,12 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric) {
 
 	var resp domain.TurnAdaptiveGroupsResponse
 	if err := c.client.Query(ctx, query, variables, &resp); err != nil {
-		c.logger.Error("failed to query cloudflare turn metrics", zap.Error(err))
+		c.logger.Error("failed to query cloudflare turn metrics", zlogger.Err(err))
 		return
 	}
 
 	if len(resp.Errors) > 0 {
-		c.logger.Error("cloudflare api returned errors", zap.String("error", resp.Errors[0].Message))
+		c.logger.Error("cloudflare api returned errors", zlogger.String("error", resp.Errors[0].Message))
 		return
 	}
 
@@ -128,11 +128,11 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric) {
 
 	groups := resp.Data.Viewer.Accounts[0].TurnAdaptiveGroups
 	if len(groups) == 0 {
-		c.logger.Debug("no turn groups found", zap.String("account", c.accountID))
+		c.logger.Debug("no turn groups found", zlogger.String("account", c.accountID))
 		return
 	}
 
-	c.logger.Debug("metrics found", zap.Int("groups", len(groups)))
+	c.logger.Debug("metrics found", zlogger.Int("groups", len(groups)))
 
 	// 為每個維度組合發出指標
 	for _, group := range groups {
